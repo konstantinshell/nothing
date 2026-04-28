@@ -83,89 +83,163 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    function Hero() {
+    function TimerSlide() {
+      const [timeLeft, setTimeLeft] = React.useState(60);
+      const [isRunning, setIsRunning] = React.useState(true);
+      
+      React.useEffect(() => {
+        if (!isRunning || timeLeft <= 0) return;
+        
+        const interval = setInterval(() => {
+          setTimeLeft(prev => {
+            if (prev <= 1) {
+              setIsRunning(false);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        
+        return () => clearInterval(interval);
+      }, [isRunning, timeLeft]);
+      
+      const progress = ((60 - timeLeft) / 60) * 100;
+      
+      const formatTime = (seconds) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+      };
+      
+      const handleRestart = () => {
+        setTimeLeft(60);
+        setIsRunning(true);
+      };
+      
       return (
-        <div style={{ padding: "0 0 100px 0" }}>
-          <div style={{ position: "relative", zIndex: 5, maxWidth: 900, margin: "0 auto", padding: "0 24px" }}>
-
-            {/* Top label */}
-            <div className="fu1" style={{ paddingTop: 36, marginBottom: 32 }}>
-              <div style={{ marginBottom: 10 }}>
-                <span style={{
-                  fontFamily: "ui-monospace, monospace",
-                  fontSize: "clamp(1.1rem, 2.8vw, 1.55rem)",
-                  fontWeight: 900,
-                  letterSpacing: "0.22em",
-                  textTransform: "uppercase",
-                  background: "linear-gradient(90deg, rgba(0,0,0,0.96) 0%, rgba(48,209,88,0.9) 60%, rgba(10,132,255,0.85) 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                  display: "inline-block",
-                  filter: "drop-shadow(0 0 18px rgba(48,209,88,0.18))",
-                }}>
-                  Исследовательская программа
-                </span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span className="dot-pulse" style={{ width: 6, height: 6, borderRadius: "50%", background: "#30D158", display: "inline-block", flexShrink: 0 }} />
-                <span style={{ fontFamily: "ui-monospace, monospace", fontSize: 10, color: "rgba(0,0,0,0.48)", letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 600 }}>
-                  ONTO NOTHING × NEIRY
-                </span>
-              </div>
-            </div>
-
-            {/* H1 */}
-            <div className="fu3" style={{ marginBottom: 28 }}>
-              <h1 className="h1-text h1-shimmer" style={{
-                fontSize: "clamp(2.6rem, 5.5vw, 4rem)",
-                fontWeight: 700,
-                lineHeight: 1.08,
-                letterSpacing: "-0.025em",
-                margin: 0,
-                color: "rgba(0,0,0,0.96)"
-              }}>
-                За <span className="shimmer-word">1 день</span> вы получите навык,<br />
-                на который у монахов<br />
-                уходят <span className="shimmer-word">десятилетия</span>.
-              </h1>
-            </div>
-
-            {/* Subheadline */}
-            <div className="fu4" style={{ marginBottom: 36 }}>
-              <p style={{ fontSize: "clamp(1.0625rem, 2.2vw, 1.25rem)", color: "rgba(0,0,0,0.68)", lineHeight: 1.5, margin: 0, maxWidth: 640 }}>
-                И мы докажем это на{" "}
-                <span style={{ color: "rgba(0,0,0,0.92)", fontWeight: 600, borderBottom: "1px solid rgba(10,132,255,0.35)", paddingBottom: 1 }}>
-                  <span className="eeg-glitch">ЭЭГ вашего мозга</span>
-                </span>{" "}
-                в реальном времени.
-              </p>
-            </div>
-
-            {/* Description card */}
-            <div className="fu5 desc-card" style={{ marginBottom: 40, maxWidth: 720 }}>
-              <p style={{ fontStyle: "italic", fontWeight: 600, fontSize: "clamp(0.9375rem, 2vw, 1.0625rem)", color: "rgba(0,0,0,0.88)", margin: "0 0 14px 0", lineHeight: 1.5 }}>
-                «Onto Nothing — не медитация, не аффирмация и не дыхательная практика»
-              </p>
-              <p style={{ fontSize: "clamp(0.875rem, 1.8vw, 1rem)", color: "rgba(0,0,0,0.58)", lineHeight: 1.7, margin: 0 }}>
-                Это прикладной нейрофизиологический навык полной остановки внутреннего диалога. Он активируется за{" "}
-                <span style={{ color: "#0A84FF", fontWeight: 600, fontFamily: "ui-monospace, monospace" }}>2–3 секунды</span>,{" "}
-                работает с открытыми глазами и верифицируется данными энцефалограммы. Точка входа в сверхфункциональное состояние — и переключение между шестью режимами сознания по вашей команде.
-              </p>
-            </div>
-
-            {/* CTA */}
-            <div className="fu6 cta-row" style={{ display: "flex", alignItems: "center", gap: 32 }}>
-              <button className="btn-main" onClick={() => window.open("https://t.me/konstantinshell", "_blank")}>
-                Подать заявку на участие →
-              </button>
-            </div>
-
+        <div style={{ 
+          minHeight: "100vh", 
+          display: "flex", 
+          flexDirection: "column", 
+          justifyContent: "center", 
+          alignItems: "center",
+          background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
+          color: "#ffffff",
+          padding: "40px 20px"
+        }}>
+          {/* Slide Title */}
+          <h1 style={{ 
+            fontSize: "clamp(2rem, 5vw, 3.5rem)", 
+            fontWeight: 700, 
+            marginBottom: "40px",
+            textAlign: "center",
+            textShadow: "0 4px 20px rgba(0,0,0,0.3)"
+          }}>
+            Слайд 1: Введение
+          </h1>
+          
+          {/* Timer Display */}
+          <div style={{ 
+            fontSize: "clamp(4rem, 10vw, 8rem)", 
+            fontWeight: 800, 
+            fontFamily: "ui-monospace, monospace",
+            marginBottom: "40px",
+            color: timeLeft <= 10 ? "#ff6b6b" : "#4ecdc4",
+            textShadow: "0 0 30px rgba(78, 205, 196, 0.5)",
+            transition: "color 0.3s ease"
+          }}>
+            {formatTime(timeLeft)}
           </div>
+          
+          {/* Visual Time-lapse Bar */}
+          <div style={{ 
+            width: "100%", 
+            maxWidth: "600px", 
+            height: "20px", 
+            background: "rgba(255,255,255,0.1)",
+            borderRadius: "10px",
+            overflow: "hidden",
+            marginBottom: "30px",
+            boxShadow: "0 4px 15px rgba(0,0,0,0.3)"
+          }}>
+            <div style={{
+              width: `${progress}%`,
+              height: "100%",
+              background: `linear-gradient(90deg, 
+                ${timeLeft <= 10 ? '#ff6b6b' : '#4ecdc4'} 0%, 
+                ${timeLeft <= 10 ? '#ff8787' : '#63e6be'} 50%, 
+                ${timeLeft <= 10 ? '#ffa5a5' : '#7df5d3'} 100%)`,
+              borderRadius: "10px",
+              transition: "width 1s linear, background 0.3s ease",
+              boxShadow: "0 0 20px rgba(78, 205, 196, 0.6)"
+            }} />
+          </div>
+          
+          {/* Progress Percentage */}
+          <div style={{ 
+            fontSize: "1.2rem", 
+            marginBottom: "40px",
+            opacity: 0.8
+          }}>
+            Прогресс: {Math.round(progress)}%
+          </div>
+          
+          {/* Controls */}
+          <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", justifyContent: "center" }}>
+            <button 
+              onClick={() => setIsRunning(!isRunning)}
+              disabled={timeLeft === 0}
+              style={{
+                padding: "15px 40px",
+                fontSize: "1.1rem",
+                fontWeight: 600,
+                border: "none",
+                borderRadius: "50px",
+                background: timeLeft === 0 ? "rgba(255,255,255,0.3)" : isRunning ? "#ff6b6b" : "#4ecdc4",
+                color: "#fff",
+                cursor: timeLeft === 0 ? "not-allowed" : "pointer",
+                transition: "all 0.3s ease",
+                boxShadow: "0 4px 15px rgba(0,0,0,0.3)"
+              }}
+            >
+              {isRunning ? "⏸ Пауза" : "▶ Старт"}
+            </button>
+            
+            <button 
+              onClick={handleRestart}
+              style={{
+                padding: "15px 40px",
+                fontSize: "1.1rem",
+                fontWeight: 600,
+                border: "none",
+                borderRadius: "50px",
+                background: "#6c5ce7",
+                color: "#fff",
+                cursor: "pointer",
+                transition: "all 0.3s ease",
+                boxShadow: "0 4px 15px rgba(0,0,0,0.3)"
+              }}
+            >
+              🔄 Заново
+            </button>
+          </div>
+          
+          {/* Status Message */}
+          {timeLeft === 0 && (
+            <div style={{
+              marginTop: "40px",
+              fontSize: "1.5rem",
+              fontWeight: 600,
+              color: "#ff6b6b",
+              animation: "pulse 1s ease-in-out infinite"
+            }}>
+              ⏰ Время вышло!
+            </div>
+          )}
         </div>
       );
     }
-
+    
     function App() {
       return (
         <div style={{
@@ -181,7 +255,7 @@
             background: "radial-gradient(ellipse 70% 50% at 60% 20%, rgba(10,132,255,0.06) 0%, transparent 70%)"
           }} />
           <div style={{ position: "relative", zIndex: 5 }}>
-            <Hero />
+            <TimerSlide />
           </div>
         </div>
       );
